@@ -1,0 +1,334 @@
+<div class="dashboard">
+  <div class="page-title">
+    <i class="fas fa-hospital-user"></i>
+    <span>Hospital Management System</span>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">TOTAL PATIENTS</div>
+        <div class="card-icon">
+          <i class="fas fa-user-injured"></i>
+        </div>
+      </div>
+      <div class="card-value">{{ stats.totalPatients }}</div>
+      <div class="card-desc"><i class="fas fa-arrow-up"></i> 22% increase from last month</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">OUTPATIENTS TODAY</div>
+        <div class="card-icon">
+          <i class="fas fa-wheelchair"></i>
+        </div>
+      </div>
+      <div class="card-value">{{ stats.outpatients }}</div>
+      <div class="card-desc"><i class="fas fa-arrow-up"></i> 8% increase from yesterday</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">INPATIENTS TODAY</div>
+        <div class="card-icon">
+          <i class="fas fa-procedures"></i>
+        </div>
+      </div>
+      <div class="card-value">{{ stats.inpatients }}</div>
+      <div class="card-desc"><i class="fas fa-arrow-up"></i> 3% increase from yesterday</div>
+    </div>
+  </div>
+
+  <!-- Patient Search -->
+  <div class="patient-search">
+    <div class="section-title">
+      <i class="fas fa-search"></i>
+      <span>Patient Search</span>
+    </div>
+
+    <div class="search-grid">
+      <div class="form-group">
+        <label for="hospitalName">Hospital Name</label>
+        <select id="hospitalName" [(ngModel)]="searchCriteria.hospitalName">
+          <option value="">Select Hospital</option>
+          <option value="Nairobi Central Hospital">Nairobi Central Hospital</option>
+          <option value="Kisumu General Hospital">Kisumu General Hospital</option>
+          <option value="Mombasa Coast Hospital">Mombasa Coast Hospital</option>
+          <option value="Nakuru Premier Hospital">Nakuru Premier Hospital</option>
+          <option value="Kakamega County Hospital">Kakamega County Hospital</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="patientId">Patient ID Number</label>
+        <input
+          type="text"
+          id="patientId"
+          [(ngModel)]="searchCriteria.patientId"
+          placeholder="Enter patient ID"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="county">County</label>
+        <select id="county" [(ngModel)]="searchCriteria.county">
+          <option value="">Select County</option>
+          <option value="Nairobi">Nairobi</option>
+          <option value="Mombasa">Mombasa</option>
+          <option value="Kisumu">Kisumu</option>
+          <option value="Nakuru">Nakuru</option>
+          <option value="Kakamega">Kakamega</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label> </label>
+        <button class="btn btn-primary" (click)="searchPatients()">
+          <i class="fas fa-search"></i>
+          Search Patient
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab" [class.active]="activeTab === 'all'" (click)="setTab('all')">All Patients</div>
+    <div class="tab" [class.active]="activeTab === 'outpatients'" (click)="setTab('outpatients')">
+      Outpatients
+    </div>
+    <div class="tab" [class.active]="activeTab === 'inpatients'" (click)="setTab('inpatients')">
+      Inpatients
+    </div>
+    <div class="tab" [class.active]="activeTab === 'billing'" (click)="setTab('billing')">
+      Billing
+    </div>
+    <div class="tab" [class.active]="activeTab === 'appointments'" (click)="setTab('appointments')">
+      Appointments
+    </div>
+  </div>
+
+  <!-- Patients Table -->
+  <div class="table-container" *ngIf="activeTab !== 'billing' && activeTab !== 'appointments'">
+    <table>
+      <thead>
+        <tr>
+          <th>Patient ID</th>
+          <th>Name</th>
+          <th>County</th>
+          <th>Hospital</th>
+          <th>Admission Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let patient of filteredPatients">
+          <td>{{ patient.id }}</td>
+          <td>{{ patient.name }}</td>
+          <td>
+            <span class="county-badge">{{ patient.county }}</span>
+          </td>
+          <td>{{ patient.hospital }}</td>
+          <td>{{ patient.admissionDate | date: 'MM/dd/yyyy' }}</td>
+          <td>
+            <span
+              class="status"
+              [class.status-admitted]="patient.status === 'Admitted'"
+              [class.status-discharged]="patient.status === 'Discharged'"
+              [class.status-pending]="patient.status === 'Surgery'"
+              >{{ patient.status }}</span
+            >
+          </td>
+          <td class="action-buttons">
+            <button class="action-btn btn-view" (click)="viewPatientDetails(patient)">
+              <i class="fas fa-eye"></i> View
+            </button>
+            <button class="action-btn btn-edit" (click)="editPatient(patient)">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="action-btn btn-delete" (click)="deletePatient(patient.id)">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Billing Table -->
+  <div class="table-container" *ngIf="activeTab === 'billing'">
+    <table>
+      <thead>
+        <tr>
+          <th>Bill ID</th>
+          <th>Patient ID</th>
+          <th>Patient Name</th>
+          <th>Amount (KES)</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let bill of billingRecords">
+          <td>{{ bill.id }}</td>
+          <td>{{ bill.patientId }}</td>
+          <td>{{ bill.patientName }}</td>
+          <td>{{ bill.amount | number }}</td>
+          <td>{{ bill.date | date: 'MM/dd/yyyy' }}</td>
+          <td>
+            <span
+              class="status"
+              [class.status-pending]="bill.status === 'Pending'"
+              [class.status-admitted]="bill.status === 'Paid'"
+              [class.status-discharged]="bill.status === 'Overdue'"
+              >{{ bill.status }}</span
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Appointments Table -->
+  <div class="table-container" *ngIf="activeTab === 'appointments'">
+    <table>
+      <thead>
+        <tr>
+          <th>Appt ID</th>
+          <th>Patient Name</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let apt of appointments">
+          <td>{{ apt.id }}</td>
+          <td>{{ apt.patientName }}</td>
+          <td>{{ apt.doctor }}</td>
+          <td>{{ apt.date | date: 'MM/dd/yyyy' }}</td>
+          <td>{{ apt.time }}</td>
+          <td>{{ apt.type }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Patient Details Panel -->
+  <div class="patient-details" *ngIf="selectedPatient">
+    <div class="patient-header">
+      <div>
+        <div class="patient-title">{{ selectedPatient.name }}</div>
+        <div class="patient-id">Patient ID: {{ selectedPatient.id }}</div>
+      </div>
+      <button class="btn btn-danger" (click)="closeDetails()">
+        <i class="fas fa-times"></i>
+        Close Details
+      </button>
+    </div>
+
+    <div class="patient-grid">
+      <div class="patient-info">
+        <h3>County</h3>
+        <p>{{ selectedPatient.county }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>Hospital</h3>
+        <p>{{ selectedPatient.hospital }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>ID Number</h3>
+        <p>{{ selectedPatient.idNumber }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>Phone Number</h3>
+        <p>{{ selectedPatient.phone }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>Admission Date</h3>
+        <p>{{ selectedPatient.admissionDate | date: 'MMMM d, y' }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>Status</h3>
+        <p>
+          <span
+            class="status"
+            [class.status-admitted]="selectedPatient.status === 'Admitted'"
+            [class.status-discharged]="selectedPatient.status === 'Discharged'"
+            [class.status-pending]="selectedPatient.status === 'Surgery'"
+            >{{ selectedPatient.status }}</span
+          >
+        </p>
+      </div>
+      <div class="patient-info">
+        <h3>Doctor</h3>
+        <p>{{ selectedPatient.doctor }}</p>
+      </div>
+      <div class="patient-info">
+        <h3>Ward</h3>
+        <p>{{ selectedPatient.ward }}</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <i class="fas fa-list"></i>
+      <span>Medical Information</span>
+    </div>
+
+    <div class="search-grid">
+      <div class="form-group">
+        <label>Diagnosis</label>
+        <input type="text" [(ngModel)]="selectedPatient.diagnosis" />
+      </div>
+      <div class="form-group">
+        <label>Prescription</label>
+        <input type="text" [(ngModel)]="selectedPatient.prescription" />
+      </div>
+      <div class="form-group">
+        <label>Lab Tests</label>
+        <input type="text" [(ngModel)]="selectedPatient.tests" />
+      </div>
+    </div>
+
+    <div class="section-title">
+      <i class="fas fa-history"></i>
+      <span>Treatment Timeline</span>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">{{ selectedPatient.admissionDate | date: 'MM/dd/yyyy' }}</div>
+        <div class="timeline-content">
+          <h4>Admission</h4>
+          <p>Patient admitted for treatment.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">{{ selectedPatient.admissionDate | date: 'MM/dd/yyyy' }}</div>
+        <div class="timeline-content">
+          <h4>Initial Diagnosis</h4>
+          <p>{{ selectedPatient.diagnosis }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons" style="margin-top: 25px">
+      <button class="btn btn-primary" (click)="updatePatientRecord()">
+        <i class="fas fa-edit"></i> Update Record
+      </button>
+      <button class="btn btn-primary" (click)="generateReport()">
+        <i class="fas fa-file-pdf"></i> Generate Report
+      </button>
+      <button
+        class="btn btn-danger"
+        (click)="dischargePatient()"
+        *ngIf="selectedPatient.status === 'Admitted'"
+      >
+        <i class="fas fa-times"></i> Discharge Patient
+      </button>
+    </div>
+  </div>
+</div>

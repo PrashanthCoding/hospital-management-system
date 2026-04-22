@@ -1,0 +1,38 @@
+<div class="sidebar">
+  <div class="logo">
+    <i class="fas fa-hospital"></i>
+    <h1>AfyaKenya</h1>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/dashboard'" routerLink="/dashboard">
+    <i class="fas fa-home"></i>
+    <span>Dashboard</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/patients'" routerLink="/patients">
+    <i class="fas fa-user-injured"></i>
+    <span>Patients</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/doctors'" routerLink="/doctors">
+    <i class="fas fa-stethoscope"></i>
+    <span>Doctors</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/pharmacy'" routerLink="/pharmacy">
+    <i class="fas fa-prescription-bottle"></i>
+    <span>Pharmacy</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/billing'" routerLink="/billing">
+    <i class="fas fa-file-invoice"></i>
+    <span>Billing</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/reports'" routerLink="/reports">
+    <i class="fas fa-clipboard-list"></i>
+    <span>Reports</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/settings'" routerLink="/settings">
+    <i class="fas fa-cog"></i>
+    <span>Settings</span>
+  </div>
+  <div class="menu-item" [class.active]="activeRoute === '/security'" routerLink="/security">
+    <i class="fas fa-shield-alt"></i>
+    <span>Security</span>
+  </div>
+</div>

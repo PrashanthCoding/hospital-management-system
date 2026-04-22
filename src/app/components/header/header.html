@@ -1,0 +1,27 @@
+<div class="header">
+  <div class="hospital-info">
+    <img
+      src="https://cdn.pixabay.com/photo/2013/07/13/11/44/kenya-158267_960_720.png"
+      alt="Hospital Logo"
+    />
+    <div>
+      <div>Nairobi Central Hospital</div>
+      <div style="font-size: 12px; color: #d1d5db">Ministry of Health - Kenya</div>
+    </div>
+  </div>
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Search patients, records, appointments..." />
+  </div>
+  <div class="user-info">
+    <div class="notification-icon" (click)="clearNotification()">
+      <i class="fas fa-bell"></i>
+      <div class="notification-badge" *ngIf="showNotification">3</div>
+    </div>
+    <img src="https://xsgames.co/randomusers/avatar.php?g=male&id=kenya" alt="User" />
+    <div>
+      <div>Dr. Kamau</div>
+      <div style="font-size: 12px; color: #d1d5db">Medical Director</div>
+    </div>
+  </div>
+</div>
